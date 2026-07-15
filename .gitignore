@@ -1,0 +1,102 @@
+# -------------------------------------------------------------------------
+# System Files (ملفات النظام)
+# -------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# -------------------------------------------------------------------------
+# IDEs and Editors (ملفات بيئة التطوير)
+# -------------------------------------------------------------------------
+# VS Code
+.vscode/
+.cursor/
+
+# IntelliJ / Android Studio
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+
+# Xcode (macOS/iOS)
+*.mode1v3
+*.mode2v3
+*.moved-aside
+*.pbxuser
+*.perspectivev3
+xcuserdata/
+DerivedData/
+
+# -------------------------------------------------------------------------
+# Flutter & Dart (ملفات الفلاتر والبلد الجاهزة)
+# -------------------------------------------------------------------------
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+
+# Symbolication & Obfuscation
+app.*.symbols
+app.*.map.json
+
+# -------------------------------------------------------------------------
+# Android Specific (ملفات الأندرويد الخاصة بالبلد والخصائص المحلية)
+# -------------------------------------------------------------------------
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/local.properties
+.cxx/
+.gradle/
+captures/
+
+# -------------------------------------------------------------------------
+# iOS/macOS Specific (CocoaPods)
+# -------------------------------------------------------------------------
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/App.framework
+ios/Flutter/Flutter.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/app.flx
+ios/Flutter/app.zip
+ios/Flutter/flutter_assets/
+ios/Flutter/flutter_export_environment.sh
+ios/ServiceDefinitions.json
+ios/Runner/GeneratedPluginRegistrant.*
+
+# -------------------------------------------------------------------------
+# Environment & Secrets (الملفات الحساسة والمفاتيح السرية)
+# -------------------------------------------------------------------------
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.cert
+
+# Android Keystore and Release Signing (مفاتيح توقيع التطبيق)
+*.jks
+*.keystore
+android/key.properties
+
+# Firebase Configuration (إعدادات فايربيس - غير تعليقها لو مش عاوز ترفعها)
+# android/app/google-services.json
+# ios/Runner/GoogleService-Info.plist
+
+# Local configuration files (ملفات الإعدادات المحلية)
+# لو الملفات دي فيها بيانات حساسة أو روابط خاصة بجهازك فقط، شيل علامة # من السطور الجاية:
+# config_dev.json
+# config_prod.json
