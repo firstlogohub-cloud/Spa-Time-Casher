@@ -76,10 +76,16 @@ class TimeSchedule extends ConsumerWidget {
       okLabel: LocaleKeys.ok.tr(),
     );
   }
-
   DateTime _checkTime(String slot) {
     final now = DateTime.now();
-    final selectedTime = DateFormat('hh:mm a').parse(slot);
+
+    String normalizedSlot = slot
+        .replaceAll('ص', 'AM')
+        .replaceAll('م', 'PM');
+
+    final selectedTime =
+    DateFormat('hh:mm a', 'en').parse(normalizedSlot);
+
     return DateTime(
       now.year,
       now.month,
@@ -88,6 +94,18 @@ class TimeSchedule extends ConsumerWidget {
       selectedTime.minute,
     );
   }
+  // DateTime _checkTime(String slot) {
+  //   print("$slot");
+  //   final now = DateTime.now();
+  //   final selectedTime = DateFormat('hh:mm a').parse(slot);
+  //   return DateTime(
+  //     now.year,
+  //     now.month,
+  //     now.day,
+  //     selectedTime.hour,
+  //     selectedTime.minute,
+  //   );
+  // }
 }
 
 class TimeSlotChip extends StatelessWidget {
