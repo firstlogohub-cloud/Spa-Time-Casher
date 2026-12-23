@@ -38,7 +38,11 @@ class _EmployeeHeaderSectionState extends ConsumerState<EmployeeHeaderSection> {
       ref.read(employeesControllerProvider.notifier)
           .initializeEmployeeStatus(_employee.status!);
       ref.read(employeesControllerProvider.notifier)
-          .loadEmployeeData(context.locale.languageCode, _employee.id!); // ✅ دالة واحدة
+          .loadEmployeeData(
+            context.locale.languageCode,
+            _employee.id!,
+            centerShiftId: _employee.centerShiftId,
+          ); // ✅ دالة واحدة
     });
     // WidgetsBinding.instance.addPostFrameCallback((_) {
     //   ref
@@ -60,7 +64,10 @@ class _EmployeeHeaderSectionState extends ConsumerState<EmployeeHeaderSection> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              CustomAvatar(imageUrl: _employee.photoUrl),
+              CustomAvatar(
+                imageUrl: _employee.photoUrl,
+                fallbackUrls: [_employee.photo],
+              ),
               Sizes.size10.w.horizontalSpace,
               Expanded(
                 child: Column(

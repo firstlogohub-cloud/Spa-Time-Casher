@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -19,10 +20,12 @@ class CustomTextField extends StatefulWidget {
   final bool isPassword;
   final TextInputAction textInputAction;
   final VoidCallback? onFieldSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   const CustomTextField({
     super.key,
     required this.controller,
+    this.inputFormatters,
     this.validator,
     this.borderColor,
     this.prefixIcon,
@@ -47,11 +50,16 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   Widget build(BuildContext context) {
     final borderColor = widget.borderColor ?? AppColors.whiteColor;
+    final inRtl = Directionality.of(context) == TextDirection.rtl;
 
     return TextFormField(
       controller: widget.controller,
       validator: widget.validator,
       obscureText: _obscureText,
+      inputFormatters: widget.inputFormatters,
+      // A password reads left to right in both languages.
+      textDirection: widget.isPassword ? TextDirection.ltr : null,
+      textAlign: widget.isPassword && inRtl ? TextAlign.end : TextAlign.start,
       textInputAction: widget.textInputAction,
       onFieldSubmitted: (_) => widget.onFieldSubmitted?.call(),
 

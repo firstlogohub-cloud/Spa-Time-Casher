@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../localization/l10n.dart';
 import 'app_exception.dart';
 
@@ -6,7 +8,9 @@ abstract class Failure {
   final String message;
   final int? statusCode;
 
-  const Failure({required this.message, this.statusCode});
+  final String? errorCode;
+
+  const Failure({required this.message, this.statusCode, this.errorCode});
 
   @override
   bool operator ==(Object other) =>
@@ -24,15 +28,25 @@ abstract class Failure {
 }
 
 class ServerFailure extends Failure {
-  const ServerFailure({required super.message, super.statusCode});
+  const ServerFailure({required super.message, super.statusCode, super.errorCode});
+}
+
+/// HTTP 429, with the server's `Retry-After` seconds when it sent them.
+class TooManyRequestsFailure extends ServerFailure {
+  const TooManyRequestsFailure({required super.message, this.retryAfterSeconds})
+      : super(statusCode: 429);
+
+  final int? retryAfterSeconds;
 }
 
 class BadRequestFailure extends Failure {
-  const BadRequestFailure({required super.message, super.statusCode = 400});
+  const BadRequestFailure(
+      {required super.message, super.statusCode = 400, super.errorCode});
 }
 
 class ValidationFailure extends Failure {
-  const ValidationFailure({required super.message, super.statusCode = 422});
+  const ValidationFailure(
+      {required super.message, super.statusCode = 422, super.errorCode});
 }
 
 class NetworkFailure extends Failure {
@@ -41,17 +55,17 @@ class NetworkFailure extends Failure {
 }
 
 class UnauthorizedFailure extends Failure {
-  UnauthorizedFailure({String? message, super.statusCode = 401})
-      : super(message: message ?? L10n.sessionExpired);
+  UnauthorizedFailure({String? message, super.statusCode = 401, super.errorCode})
+      : super(message: message ?? L10n.unexpectedServerError);
 }
 
 class ForbiddenFailure extends Failure {
-  ForbiddenFailure({String? message, super.statusCode = 403})
+  ForbiddenFailure({String? message, super.statusCode = 403, super.errorCode})
       : super(message: message ?? L10n.forbiddenAccess);
 }
 
 class NotFoundFailure extends Failure {
-  NotFoundFailure({String? message, super.statusCode = 404})
+  NotFoundFailure({String? message, super.statusCode = 404, super.errorCode})
       : super(message: message ?? L10n.resourceNotFound);
 }
 
@@ -69,26 +83,40 @@ Failure mapExceptionToFailure(Object exception) {
   if (exception is NoInternetException) {
     return NetworkFailure(message: exception.message);
   } else if (exception is UnauthorizedException) {
-    return UnauthorizedFailure(message: exception.message);
+    return UnauthorizedFailure(
+        message: exception.message, errorCode: exception.errorCode);
   } else if (exception is ForbiddenException) {
-    return ForbiddenFailure(message: exception.message);
+    return ForbiddenFailure(
+        message: exception.message, errorCode: exception.errorCode);
   } else if (exception is NotFoundException) {
-    return NotFoundFailure(message: exception.message);
+    return NotFoundFailure(
+        message: exception.message, errorCode: exception.errorCode);
   } else if (exception is BadRequestException) {
-    return BadRequestFailure(message: exception.message);
+    return BadRequestFailure(
+        message: exception.message, errorCode: exception.errorCode);
   } else if (exception is ValidationException) {
-    return ValidationFailure(message: exception.message);
+    return ValidationFailure(
+        message: exception.message, errorCode: exception.errorCode);
   } else if (exception is InternalServerException) {
     return InternalServerFailure(message: exception.message);
+  } else if (exception is TooManyRequestsException) {
+    return TooManyRequestsFailure(
+      message: exception.message,
+      retryAfterSeconds: exception.retryAfterSeconds,
+    );
   } else if (exception is ServerException) {
-    return ServerFailure(message: exception.message, statusCode: exception.statusCode);
+    return ServerFailure(
+      message: exception.message,
+      statusCode: exception.statusCode,
+      errorCode: exception.errorCode,
+    );
   } else if (exception is TimeoutException) {
     return ServerFailure(message: exception.message, statusCode: 408);
   } else if (exception is CacheException) {
     return CacheFailure(message: exception.message);
-  } else if (exception is Exception) {
-    return ServerFailure(message: exception.toString().replaceAll('Exception: ', ''));
   } else {
-    return ServerFailure(message: exception.toString());
+    // Exception text is for developers; it is English and can quote internals.
+    if (kDebugMode) debugPrint('Unexpected failure: $exception');
+    return ServerFailure(message: L10n.unknownError);
   }
 }

@@ -6,6 +6,9 @@ abstract class ApiResponseCodes {
   static const int successOnline = 801;
   static const int successBookingConfirm = 625;
   static const int successCashierCode = 840;
+
+  /// `check_cashier_code` only: the code does not match the booking.
+  static const int wrongCashierCode = 839;
   static const int successPreviousBooking = 813;
   static const int successPreviousBookingDetails = 812;
   static const int successMyTicket = 633;

@@ -71,7 +71,7 @@ class AppBottomNavigationBar extends ConsumerWidget {
             BottomNavigationBarItem(
               icon: _NavIcon(path: Assets.icons.home, color: unselectedColor),
               activeIcon: _NavIcon(path: Assets.icons.home, color: selectedColor),
-              label: LocaleKeys.home_tab.tr(),
+              label: LocaleKeys.home.tr(),
             ),
             BottomNavigationBarItem(
               icon: _NavIcon(path: Assets.icons.calender, color: unselectedColor),
@@ -81,7 +81,7 @@ class AppBottomNavigationBar extends ConsumerWidget {
             BottomNavigationBarItem(
               icon: _NavIcon(path: Assets.icons.settings, color: unselectedColor),
               activeIcon: _NavIcon(path: Assets.icons.settings, color: selectedColor),
-              label: LocaleKeys.settings_tab.tr(),
+              label: LocaleKeys.settings.tr(),
             ),
           ],
         ),

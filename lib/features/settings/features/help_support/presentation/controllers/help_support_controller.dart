@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/network/error/app_exception.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -30,7 +31,7 @@ class HelpSupportController extends _$HelpSupportController {
     if (cashierId == null) {
       state = state.copyWith(
         deleteAccountStatus: NetworkState.error,
-        errorMessage: LocaleKeys.session_expired.tr(),
+        errorMessage: LocaleKeys.error_cashier_session_missing.tr(),
       );
       return;
     }
@@ -48,7 +49,8 @@ class HelpSupportController extends _$HelpSupportController {
         await ref.read(authSessionNotifierProvider).clearAllLocalData();
         state = state.copyWith(
           deleteAccountStatus: NetworkState.success,
-          successMessage: data.message ?? LocaleKeys.account_deleted_successfully.tr(),
+          successMessage: localizedApiMessage(data.message) ??
+              LocaleKeys.account_deleted_success.tr(),
         );
       },
     );

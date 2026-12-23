@@ -1,7 +1,8 @@
 class Environment {
   static const String baseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'https://spa-time.net/mdq',
+    defaultValue: 'https://spa-timenew.spa-time.net/mdq'
+    //'https://spa-time.net/mdq',
   );
 
   static const String envName = String.fromEnvironment(

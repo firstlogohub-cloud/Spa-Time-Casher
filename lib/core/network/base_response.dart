@@ -102,6 +102,7 @@
 //   bool get isEffectiveSuccess => success || data != null;
 // }
 import '../constants/api_response_codes.dart';
+import '../localization/l10n.dart';
 import 'error/app_exception.dart';
 
 class BaseResponse<T> {
@@ -117,14 +118,20 @@ class BaseResponse<T> {
     required this.message,
     this.errors,
     this.data,
+    this.isExplicitFailure = false,
+    this.errorCode,
   });
+
+  final String? errorCode;
+
+  final bool isExplicitFailure;
 
   static const _metaKeys = {'code', 'status', 'success', 'message', 'errors', 'error'};
   factory BaseResponse.fromJson(
       Map<String, dynamic> json,
       T Function(Map<String, dynamic> json)? fromJsonT,
       ) {
-    final int? code = (json['code'] as num?)?.toInt() ?? (json['status'] as num?)?.toInt();
+    final int? code = _asInt(json['code']) ?? _asInt(json['status']);
     final dynamic rawMessage = json['message'];
     final String message = rawMessage is String ? rawMessage : '';
     final dynamic errors = json['errors'] ?? json['error'];
@@ -149,7 +156,17 @@ class BaseResponse<T> {
       message: message,
       errors: errors,
       data: parsedData,
+      isExplicitFailure: _isExplicitFalseStatus(json),
+      errorCode: errorCodeOf(json),
     );
+  }
+
+  static String? errorCodeOf(Map<String, dynamic> json) {
+    for (final key in const ['code', 'error']) {
+      final value = json[key];
+      if (value is String && value.trim().isNotEmpty) return value.trim();
+    }
+    return null;
   }
   // factory BaseResponse.fromJson(
   //     Map<String, dynamic> json,
@@ -178,11 +195,20 @@ class BaseResponse<T> {
   //   );
   // }
 
+  static int? _asInt(dynamic value) => value is num ? value.toInt() : null;
+
+  static bool _isExplicitFalseStatus(Map<String, dynamic> json) =>
+      json['status'] == false;
+
   static bool _resolveSuccess(Map<String, dynamic> json, int? code) {
+    if (_isExplicitFalseStatus(json)) return false;
     if (code != null) {
       if (ApiResponseCodes.isSuccess(code)) return true;
       if (ApiResponseCodes.isHttpStyleError(code)) return false;
     }
+
+    final dynamic statusValue = json['status'];
+    if (statusValue is bool) return statusValue;
 
     final dynamic successValue = json['success'];
     if (successValue is bool) return successValue;
@@ -215,7 +241,8 @@ class BaseResponse<T> {
     return rawData as T?;
   }
 
-  bool get isEffectiveSuccess => success || data != null;
+  bool get isEffectiveSuccess =>
+      !isExplicitFailure && (success || data != null);
 
   @override
   String toString() =>
@@ -226,8 +253,9 @@ extension BaseResponseX<T> on BaseResponse<T> {
   T get dataOrThrow {
     if (isEffectiveSuccess && data != null) return data!;
     throw ServerException(
-      message: message.isNotEmpty ? message : 'Request failed',
+      message: localizedApiMessage(message) ?? L10n.unexpectedServerError,
       statusCode: code,
+      errorCode: errorCode,
     );
   }
 }

@@ -53,6 +53,7 @@ class ShiftsMenu extends ConsumerWidget {
                     value: item,
                     child: CustomText(
                       item?.name ?? '',
+                      maxLines: 1,
                       style: StylesManager.regular(
                         fontSize: FontManager.f14,
                         color: AppColors.whiteColor,

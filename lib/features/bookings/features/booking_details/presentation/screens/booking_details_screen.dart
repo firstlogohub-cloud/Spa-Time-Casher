@@ -28,7 +28,7 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
     super.initState();
     Future.microtask(() => ref
         .read(bookingsControllerProvider.notifier)
-        .loadOrderDetails(widget.orderId));
+        .loadOrderDetails(widget.orderId, forceRefresh: true));
   }
 
   @override
@@ -42,7 +42,7 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
         message: bookingsState.errorMessage,
         onRetry: () => ref
             .read(bookingsControllerProvider.notifier)
-            .loadOrderDetails(widget.orderId),
+            .loadOrderDetails(widget.orderId, forceRefresh: true),
       );
     } else if (status == NetworkState.loading || status == NetworkState.idle) {
       body = Center(

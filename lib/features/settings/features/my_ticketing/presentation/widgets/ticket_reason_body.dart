@@ -36,7 +36,7 @@ class TicketReasonBody extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: Sizes.size16.w),
             child: CustomText.label(
-              title: LocaleKeys.cancel_order.tr(),
+              title: LocaleKeys.cancel_booking.tr(),
               textStyle: StylesManager.regular(
                   fontSize: FontManager.f14, color: AppColors.gray70),
             ),

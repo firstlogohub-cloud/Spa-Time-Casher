@@ -7,7 +7,7 @@ part of 'employees_controller.dart';
 // **************************************************************************
 
 String _$employeesControllerHash() =>
-    r'a6c59d2ae6d169e995ef84d9b5bf76ae40e3bdf4';
+    r'63c6a31e0b5da6d7bf9a11ed92c38728911ca83a';
 
 /// See also [EmployeesController].
 @ProviderFor(EmployeesController)

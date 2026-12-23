@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/utils/display_format.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,9 +37,11 @@ class OrderCard extends StatelessWidget {
       child: Consumer(builder: (context, ref, child) {
         return InkWell(
           onTap: () {
-            ref
-                .read(bookingsControllerProvider.notifier)
-                .selectOrderId(order.number!);
+            if (order.number == null) return;
+            // A list reload can replace this card while the booking is open,
+            // so the notifier is read now and not after coming back.
+            final notifier = ref.read(bookingsControllerProvider.notifier);
+            notifier.selectOrderId(order.number!);
 
             final pushFuture = order.status == 6
                 ? AppRouterNavigator.pushTo(context, AppRoutes.bookingCancel,
@@ -55,7 +58,7 @@ class OrderCard extends StatelessWidget {
                             extra: order.number);
 
             pushFuture.then((_) {
-              ref.read(bookingsControllerProvider.notifier).loadTodayOrders();
+              notifier.loadTodayOrders(forceRefresh: true);
             });
           },
           child: Row(
@@ -80,7 +83,7 @@ class OrderCard extends StatelessWidget {
                         ],
                       )),
                       child: CustomText(
-                        '${LocaleKeys.client.tr()}: ${order.client ?? '-'}',
+                        '${LocaleKeys.customer.tr()}: ${order.client ?? '-'}',
                         style: StylesManager.medium(
                           fontSize: FontManager.f14,
                           color: AppColors.whiteColor,
@@ -88,11 +91,12 @@ class OrderCard extends StatelessWidget {
                       ),
                     ),
                     Sizes.size8.h.verticalSpace,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: Sizes.size8.w,
                       children: [
                         CustomText(
-                          '${LocaleKeys.order.tr()}: ($orderTypeName)',
+                          '${LocaleKeys.booking.tr()}: ($orderTypeName)',
                           style: StylesManager.regular(
                             fontSize: FontManager.f13,
                             color: AppColors.black,
@@ -100,7 +104,7 @@ class OrderCard extends StatelessWidget {
                         ),
                         // SizedBox(width: Sizes.size12.w),
                         CustomText(
-                          '${LocaleKeys.date_label.tr()}: ${order.date ?? '-'}',
+                          '${LocaleKeys.date.tr()}: ${displayDate(order.date)}',
                           style: StylesManager.regular(
                             fontSize: FontManager.f13,
                             color: AppColors.black,

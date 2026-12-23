@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/localization/l10n.dart';
 import 'dart:ui';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -31,7 +32,7 @@ class PreviousBookingsController extends _$PreviousBookingsController {
     if (centerId == null) {
       state = state.copyWith(
         previousOrdersStatus: NetworkState.error,
-        errorMessage: 'Center ID not found',
+        errorMessage: L10n.centerSessionMissing,
       );
       return;
     }

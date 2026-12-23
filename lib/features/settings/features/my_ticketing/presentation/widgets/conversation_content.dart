@@ -14,14 +14,17 @@ import '../../../../../../core/widget/custom_text.dart';
 import '../../../../../bookings/presentation/utills/order_utils.dart';
 import '../../data/models/my_ticket_response_model/my_ticket_response_model.dart';
 import '../controllers/my_ticketing_controller.dart';
+import '../providers/ticket_ownership_provider.dart';
+import '../../../../../../core/constants/enums.dart';
 import 'package:spatime_cashier/core/constants/font_manager.dart';
 import 'package:spatime_cashier/core/constants/spacing.dart';
 
 class ConversationContent extends ConsumerStatefulWidget {
- final int ticketId;
-  const ConversationContent(this. ticketId, {
-    super.key,
-  });
+  final int ticketId;
+
+  /// The booking it was opened from (null from My Tickets).
+  final int? orderId;
+  const ConversationContent(this.ticketId, {super.key, this.orderId});
 
   @override
   ConsumerState<ConversationContent> createState() =>
@@ -29,6 +32,15 @@ class ConversationContent extends ConsumerStatefulWidget {
 }
 
 class _ConversationContentState extends ConsumerState<ConversationContent> {
+  // Kept across rebuilds, so typed text survives and nothing leaks.
+  final _formKey = GlobalKey<FormState>();
+  final _commentCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _commentCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +60,10 @@ class _ConversationContentState extends ConsumerState<ConversationContent> {
               return _ticketCard(comments[index]);},
           ),
         ),
-        _sendWidget(comments.first?.sender??'')
+        if (_canReply)
+          _sendWidget()
+        else if (_notYours)
+          _readOnlyNote(),
       ],
     );
   }
@@ -102,9 +117,63 @@ class _ConversationContentState extends ConsumerState<ConversationContent> {
     );
   }
 
-  Widget _sendWidget(String sender) {
-    final formKey = GlobalKey<FormState>();
-    final commentCtrl = TextEditingController();
+  /// Opened from a booking: only a ticket the cashier opened takes replies
+  /// (checked with hasTicket). From My Tickets every ticket is the
+  /// cashier's own.
+  AsyncValue<bool?>? get _ownership => widget.orderId == null
+      ? null
+      : ref.watch(cashierOwnsBookingTicketProvider(widget.orderId!));
+
+  bool get _notYours => _ownership?.valueOrNull == false;
+
+  bool get _canReply {
+    final ownership = _ownership;
+    if (ownership == null) return true;
+    return !ownership.isLoading && ownership.valueOrNull != false;
+  }
+
+  Widget _readOnlyNote() => SafeArea(
+    child: Container(
+      key: const ValueKey('ticket-reply-not-yours'),
+      width: double.infinity,
+      color: AppColors.c1Color.withValues(alpha: 0.3),
+      padding: EdgeInsets.symmetric(
+        horizontal: Sizes.size16.w,
+        vertical: Sizes.size12.h,
+      ),
+      child: CustomText(
+        LocaleKeys.ticket_reply_not_yours.tr(),
+        style: StylesManager.regular(
+          fontSize: FontManager.f12,
+          color: AppColors.c5Color,
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _send() async {
+    if (!_formKey.currentState!.validate()) return;
+    final text = _commentCtrl.text.trim();
+    final sent = await ref
+        .read(myTicketingControllerProvider.notifier)
+        .sendComment(text, widget.ticketId, LocaleKeys.ticket_from_me.tr());
+    if (!mounted) return;
+    if (sent) {
+      // Only now: after a failure the text stays for another try.
+      _commentCtrl.clear();
+    } else {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(LocaleKeys.ticket_reply_failed.tr())),
+      );
+    }
+  }
+
+  Widget _sendWidget() {
+    final sending =
+        ref.watch(myTicketingControllerProvider).sendCommentStatus ==
+        NetworkState.loading;
+    final formKey = _formKey;
+    final commentCtrl = _commentCtrl;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: Sizes.size16.w, vertical: Sizes.size12.h),
@@ -124,14 +193,9 @@ class _ConversationContentState extends ConsumerState<ConversationContent> {
               ),
             ),
             CustomElevatedButton(
+              key: const ValueKey('ticket-reply-send'),
               title: LocaleKeys.reply.tr(),
-              onPress: () {
-                formKey.currentState!.validate()
-                    ? ref
-                        .read(myTicketingControllerProvider.notifier)
-                        .sendComment(commentCtrl.text,widget.ticketId,sender)
-                    : null;
-              },
+              onPress: sending ? () {} : _send,
               height: Sizes.size35.h,
               width: Sizes.size70.w,
               padding: EdgeInsets.zero,

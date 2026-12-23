@@ -72,13 +72,18 @@ class CustomElevatedButton extends StatelessWidget {
                   color: effectiveTitleColor,
                 ),
               )
-            : Text(
-                title,
-                style: TextStyle(
-                  fontFamily: FontManager.fontFamily,
-                  fontSize: fontSize ?? FontManager.f16,
-                  fontWeight: fontWeight ?? FontWeight.w700,
-                  color: effectiveTitleColor,
+            // The height is fixed: a long label shrinks to fit instead of clipping.
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: FontManager.fontFamily,
+                    fontSize: fontSize ?? FontManager.f16,
+                    fontWeight: fontWeight ?? FontWeight.w700,
+                    color: effectiveTitleColor,
+                  ),
                 ),
               ),
       ),

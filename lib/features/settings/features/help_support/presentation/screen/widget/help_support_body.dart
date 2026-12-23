@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:spatime_cashier/core/auth/session_rejection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -42,7 +43,7 @@ class HelpSupportBody extends ConsumerWidget {
             context: context,
             title: LocaleKeys.success.tr(),
             message: ref.read(helpSupportControllerProvider).successMessage ??
-                LocaleKeys.account_deleted_successfully.tr(),
+                LocaleKeys.account_deleted_success.tr(),
             okLabel: LocaleKeys.ok.tr(),
             onPress: () async {
               Navigator.of(context).pop();
@@ -55,6 +56,8 @@ class HelpSupportBody extends ConsumerWidget {
           }
           final errorMsg = ref.read(helpSupportControllerProvider).errorMessage ??
               LocaleKeys.error.tr();
+          // The backend rejected the session: the cashier is taken to login.
+          if (sessionRejected) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: CustomText.label(

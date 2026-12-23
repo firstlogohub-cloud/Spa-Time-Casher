@@ -24,6 +24,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../utils/extension/num_extension.dart';
+import '../utils/image_url.dart';
 import 'package:spatime_cashier/core/constants/spacing.dart';
 
 class CustomNetworkImageWidget extends StatelessWidget {
@@ -41,7 +42,8 @@ class CustomNetworkImageWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // If no valid image URL, show placeholder
-    if (imageUrl == null || imageUrl!.trim().isEmpty) {
+    final url = resolveImageUrl(imageUrl);
+    if (url == null) {
       return SliverToBoxAdapter(
         child: Container(
           height: height?.h,
@@ -57,7 +59,7 @@ class CustomNetworkImageWidget extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: 16 / 9,
         child: CachedNetworkImage(
-          imageUrl: imageUrl!,
+          imageUrl: url,
           width: double.infinity,
           fit: BoxFit.fitWidth,
           placeholder: (context, url) => Container(

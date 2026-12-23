@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FontManager {
-  static const String fontFamily = 'BPreplay';
+  static const String fontFamily = 'Cairo';
   
   static final double f10 = 10.0.sp;
   static final double f11 = 11.0.sp;

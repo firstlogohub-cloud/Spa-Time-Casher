@@ -2,6 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../../core/auth/auth_session_notifier.dart';
+import '../../../../core/auth/bearer_token.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/network/error/app_exception.dart';
 import '../../../../core/network/error/failure.dart';
 import '../../../../core/service/secure_storage_service.dart';
 import '../../../../core/service/hive_service.dart';
@@ -28,16 +31,24 @@ class AuthRepositoryImpl implements AuthRepository {
     required String username,
     required String password,
   }) async {
+    // The stored session is replaced only once a new token has arrived. A
+    // failed attempt (wrong password, no network) leaves it as it was.
+    var replacing = false;
     try {
       final userModel = await _remoteDataSource.login(
         username: username,
         password: password,
       );
 
-      // Persist token securely upon successful login
-      if (userModel.token != null) {
-        await _secureStorage.writeToken(userModel.token!);
+      final token = normalizeBearerToken(userModel.token);
+      if (token == null || token.isEmpty) {
+        return Left(
+          mapExceptionToFailure(ServerException(message: L10n.loginError)),
+        );
       }
+      replacing = true;
+      await _authSession.clearSessionIds();
+      await _secureStorage.writeToken(token);
 
       final centerId = userModel.center?.whereType<CenterData>().firstOrNull?.id;
       if (centerId != null) {
@@ -53,7 +64,16 @@ class AuthRepositoryImpl implements AuthRepository {
 
       return Right(userModel);
     } catch (e) {
+      if (replacing) await _dropStoredSession();
       return Left(mapExceptionToFailure(e));
     }
+  }
+
+  Future<void> _dropStoredSession() async {
+    try {
+      await _secureStorage.deleteToken();
+    } catch (_) {
+    }
+    await _authSession.clearSessionIds();
   }
 }

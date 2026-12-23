@@ -8,6 +8,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -32,6 +33,14 @@ import '../../features/bookings/domain/usecases/update_order_check_cashier_useca
     as _i540;
 import '../../features/bookings/domain/usecases/update_order_status_usecase.dart'
     as _i795;
+import '../../features/bookings/features/quick_requests/data/datasources/quick_requests_remote_datasource.dart'
+    as _i136;
+import '../../features/bookings/features/quick_requests/data/repositories/quick_requests_repository_impl.dart'
+    as _i39;
+import '../../features/bookings/features/quick_requests/domain/repositories/quick_requests_repository.dart'
+    as _i897;
+import '../../features/bookings/features/quick_requests/domain/usecases/quick_requests_usecases.dart'
+    as _i513;
 import '../../features/home/data/datasources/home_remote_datasource.dart'
     as _i278;
 import '../../features/home/data/repositories/home_repository_impl.dart'
@@ -129,6 +138,8 @@ extension GetItInjectableX on _i174.GetIt {
         ));
     gh.lazySingleton<_i971.PreviousBookingsRemoteDatasource>(() =>
         _i971.PreviousBookingsRemoteDatasourceImpl(gh<_i557.ApiClient>()));
+    gh.lazySingleton<_i136.QuickRequestsRemoteDatasource>(
+        () => _i136.QuickRequestsRemoteDatasourceImpl(gh<_i557.ApiClient>()));
     gh.lazySingleton<_i278.HomeRemoteDataSource>(
         () => _i278.HomeRemoteDataSourceImpl(gh<_i557.ApiClient>()));
     gh.lazySingleton<_i161.AuthRemoteDataSource>(
@@ -161,6 +172,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i725.MyTicketingRepository>(() =>
         _i964.MyTicketingRepositoryImpl(
             gh<_i344.MyTicketingRemoteDatasource>()));
+    gh.lazySingleton<_i897.QuickRequestsRepository>(() =>
+        _i39.QuickRequestsRepositoryImpl(
+            gh<_i136.QuickRequestsRemoteDatasource>()));
     gh.lazySingleton<_i787.AuthRepository>(() => _i153.AuthRepositoryImpl(
           gh<_i161.AuthRemoteDataSource>(),
           gh<_i142.SecureStorageService>(),
@@ -186,6 +200,24 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i626.GetTodayOrdersUseCase(gh<_i817.BookingsRepository>()));
     gh.lazySingleton<_i795.UpdateOrderStatusUseCase>(
         () => _i795.UpdateOrderStatusUseCase(gh<_i817.BookingsRepository>()));
+    gh.lazySingleton<_i513.GetQuickRequestsUseCase>(() =>
+        _i513.GetQuickRequestsUseCase(gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.GetQuickRequestDetailsUseCase>(() =>
+        _i513.GetQuickRequestDetailsUseCase(
+            gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.SendQuickOfferUseCase>(
+        () => _i513.SendQuickOfferUseCase(gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.GetQuickRequestSpecialistsUseCase>(() =>
+        _i513.GetQuickRequestSpecialistsUseCase(
+            gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.AcceptQuickRequestUseCase>(() =>
+        _i513.AcceptQuickRequestUseCase(gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.RejectQuickRequestUseCase>(() =>
+        _i513.RejectQuickRequestUseCase(gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.WithdrawQuickOfferUseCase>(() =>
+        _i513.WithdrawQuickOfferUseCase(gh<_i897.QuickRequestsRepository>()));
+    gh.lazySingleton<_i513.IgnoreQuickRequestUseCase>(() =>
+        _i513.IgnoreQuickRequestUseCase(gh<_i897.QuickRequestsRepository>()));
     gh.lazySingleton<_i813.GetPreviousBookingsUseCase>(() =>
         _i813.GetPreviousBookingsUseCase(
             gh<_i754.PreviousBookingsRepository>()));

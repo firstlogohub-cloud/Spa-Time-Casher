@@ -7,7 +7,7 @@ part of 'bookings_controller.dart';
 // **************************************************************************
 
 String _$bookingsControllerHash() =>
-    r'7fef2c110a58804c39fd3f0a0e784daf2c91fecd';
+    r'c7897168433eb9921ec0d5c1136790efd0cc87b0';
 
 /// See also [BookingsController].
 @ProviderFor(BookingsController)

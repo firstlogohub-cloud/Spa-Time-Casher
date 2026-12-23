@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:spatime_cashier/core/auth/session_rejection.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,10 +38,12 @@ class TicketReasonReasonsBody extends ConsumerWidget {
             okLabel: LocaleKeys.ok.tr(),
             onPress: () {
               AppRouterNavigator.navigateTo(context, AppRoutes.home);
-              ref.read(bookingsControllerProvider.notifier).loadTodayOrders();
+              ref.read(bookingsControllerProvider.notifier).loadTodayOrders(forceRefresh: true);
             });
       } else if (next == NetworkState.error) {
         final errorMsg = ref.read(myTicketingControllerProvider).errorMessage;
+        // The backend rejected the session: the cashier is taken to login.
+        if (sessionRejected) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: CustomText.label(

@@ -27,7 +27,10 @@ class SpecialistListTile extends StatelessWidget {
       endTime: specialistData.shifts?.endHour ?? '',
       locale: context.locale.languageCode,
     );
-
+    // final time = ShiftTimeFormatter.formatRange(
+    //     startTime: specialist.startTime,
+    //     endTime: specialist.endTime,
+    //     locale: context.locale.languageCo
     return Column(
       children: [
        specialistData.employee?.isNotEmpty==true? WorkingHoursRow(shifts: specialistData.shifts!):SizedBox.shrink(),
@@ -49,7 +52,10 @@ class SpecialistListTile extends StatelessWidget {
                         color: statusColor, shape: BoxShape.circle),
                   ),
                   SizedBox(width: Sizes.size5.w),
-                  CustomAvatar(imageUrl: specialist.photoUrl),
+                  CustomAvatar(
+                    imageUrl: specialist.photoUrl,
+                    fallbackUrls: [specialist.photo],
+                  ),
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
@@ -111,6 +117,7 @@ class SpecialistListTile extends StatelessWidget {
                                 child: Center(
                                   child: CustomText(
                                     LocaleKeys.schedule.tr(),
+                                    maxLines: 1,
                                     style: StylesManager.regular(
                                       fontSize: FontManager.f12,
                                       color: AppColors.whiteColor,

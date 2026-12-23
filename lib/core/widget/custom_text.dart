@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/utils/display_format.dart';
 import 'package:flutter/material.dart';
 
 class CustomText extends StatelessWidget {
@@ -32,11 +33,12 @@ class CustomText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = Text(
-      text,
+      toWesternDigits(text),
       style: style,
       textAlign: textAlign,
       maxLines: maxLines,
-      overflow: overflow ?? TextOverflow.ellipsis,
+      // An ellipsis without maxLines would limit the text to one line.
+      overflow: overflow ?? (maxLines != null ? TextOverflow.ellipsis : null),
     );
 
     if (onTap != null) {

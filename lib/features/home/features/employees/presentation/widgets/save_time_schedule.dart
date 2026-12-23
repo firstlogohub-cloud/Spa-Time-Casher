@@ -29,14 +29,14 @@ class _SaveTimeScheduleState extends ConsumerState<SaveTimeSchedule> {
     final status = ref.watch(employeesControllerProvider).bookTimeStatus;
     final isLoading = status == NetworkState.loading;
 
+    // Fires once per transition, so a rebuild never shows a dialog again.
     ref.listen<EmployeesState>(employeesControllerProvider, (prev, next) {
-      if (prev?.bookTimeStatus == NetworkState.loading) {
-        if (next.bookTimeStatus == NetworkState.success) {
-          _showResultDialog(context, isSuccess: true, message: null);
-        } else if (next.bookTimeStatus == NetworkState.error) {
-          _showResultDialog(context,
-              isSuccess: false, message: next.errorMessage);
-        }
+      if (prev?.bookTimeStatus == next.bookTimeStatus) return;
+      if (next.bookTimeStatus == NetworkState.success) {
+        _showResultDialog(context, isSuccess: true, message: null);
+      } else if (next.bookTimeStatus == NetworkState.error) {
+        _showResultDialog(context,
+            isSuccess: false, message: next.errorMessage);
       }
     });
 
@@ -53,7 +53,8 @@ class _SaveTimeScheduleState extends ConsumerState<SaveTimeSchedule> {
       child: CustomGradientButtonWidget(
         titleColor: AppColors.whiteColor,
         height: Sizes.size34.h,
-        onPress: isLoading ? () {} : _bookTime,
+        // The controller also ignores calls while a request is in flight.
+        onPress: _bookTime,
         borderSideColor: AppColors.borderColor,
         child: Center(
           child: isLoading
@@ -69,6 +70,7 @@ class _SaveTimeScheduleState extends ConsumerState<SaveTimeSchedule> {
                   padding: EdgeInsets.symmetric(horizontal: Sizes.size8.w),
                   child: CustomText(
                     LocaleKeys.save.tr(),
+                    maxLines: 1,
                     style: StylesManager.regular(
                       fontSize: FontManager.f15,
                       color: AppColors.whiteColor,
@@ -81,6 +83,10 @@ class _SaveTimeScheduleState extends ConsumerState<SaveTimeSchedule> {
   }
 
   void _bookTime() {
+    if (ref.read(employeesControllerProvider).bookTimeStatus ==
+        NetworkState.loading) {
+      return;
+    }
     ref
         .read(employeesControllerProvider.notifier)
         .bookTime(widget.employee.id);
@@ -96,7 +102,7 @@ class _SaveTimeScheduleState extends ConsumerState<SaveTimeSchedule> {
           : LocaleKeys.error.tr(),
       message: isSuccess
           ? LocaleKeys.schedule_successfully_updated.tr()
-          : (message ?? LocaleKeys.unknown_error.tr()),
+          : (message ?? LocaleKeys.error_unexpected.tr()),
       okLabel: LocaleKeys.ok.tr(),
     );
   }

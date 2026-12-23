@@ -276,6 +276,8 @@
 //   }
 // }
 //////
+import 'package:easy_localization/easy_localization.dart';
+import 'package:spatime_cashier/generated/locale_keys.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:spatime_cashier/core/constants/app_colors.dart';
@@ -930,10 +932,10 @@ final _kHeaderGradient = LinearGradient(
   end: Alignment.centerRight,
 );
 
-// Default labels (Arabic), overridable per call site.
-const _kDefaultConfirmLabel = 'تأكيد';
-const _kDefaultCancelLabel = 'إلغاء';
-const _kDefaultOkLabel = 'حسناً';
+// Default labels, overridable per call site.
+String get _kDefaultConfirmLabel => LocaleKeys.confirm.tr();
+String get _kDefaultCancelLabel => LocaleKeys.cancel.tr();
+String get _kDefaultOkLabel => LocaleKeys.ok.tr();
 
 // ─── Public API ──────────────────────────────────────────────────────────
 
@@ -969,6 +971,26 @@ class AppDialog {
             onPressed: () => Navigator.of(ctx).pop(true),
           ),
         ],
+      ),
+    );
+  }
+
+  static Future<String?> showReasonInput({
+    required BuildContext context,
+    required String title,
+    String? message,
+    String? hint,
+    String? confirmLabel,
+    String? cancelLabel,
+  }) {
+    return showDialog<String>(
+      context: context,
+      builder: (_) => _ReasonInputDialog(
+        title: title,
+        message: message,
+        hint: hint,
+        confirmLabel: confirmLabel ?? _kDefaultConfirmLabel,
+        cancelLabel: cancelLabel ?? _kDefaultCancelLabel,
       ),
     );
   }
@@ -1017,10 +1039,13 @@ class _AppDialogShell extends StatelessWidget {
   final String? message;
   final List<Widget> Function(BuildContext context) actions;
 
+  final Widget? content;
+
   const _AppDialogShell({
     required this.title,
     required this.actions,
     this.message,
+    this.content,
   });
 
   @override
@@ -1069,6 +1094,10 @@ class _AppDialogShell extends StatelessWidget {
                             ),
                             textAlign: TextAlign.center,
                           ),
+                          SizedBox(height: Sizes.size20.h),
+                        ],
+                        if (content != null) ...[
+                          content!,
                           SizedBox(height: Sizes.size20.h),
                         ],
                         Row(
@@ -1173,6 +1202,68 @@ class _PillButton extends StatelessWidget {
         onTap: onPressed,
         child: child,
       ),
+    );
+  }
+}
+
+class _ReasonInputDialog extends StatefulWidget {
+  final String title;
+  final String? message;
+  final String? hint;
+  final String confirmLabel;
+  final String cancelLabel;
+
+  const _ReasonInputDialog({
+    required this.title,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    this.message,
+    this.hint,
+  });
+
+  @override
+  State<_ReasonInputDialog> createState() => _ReasonInputDialogState();
+}
+
+class _ReasonInputDialogState extends State<_ReasonInputDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _AppDialogShell(
+      title: widget.title,
+      message: widget.message,
+      content: TextField(
+        key: const Key('app_dialog_reason_field'),
+        controller: _controller,
+        minLines: 2,
+        maxLines: 3,
+        maxLength: 255,
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SizeManager.s12),
+          ),
+        ),
+      ),
+      actions: (ctx) => [
+        _PillButton(
+          label: widget.cancelLabel,
+          filled: false,
+          onPressed: () => Navigator.of(ctx).pop(),
+        ),
+        _PillButton(
+          label: widget.confirmLabel,
+          filled: true,
+          onPressed: () => Navigator.of(ctx).pop(_controller.text.trim()),
+        ),
+      ],
     );
   }
 }

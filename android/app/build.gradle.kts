@@ -15,6 +15,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Required by flutter_local_notifications.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     signingConfigs {
@@ -64,4 +66,26 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+
+// Firebase push: the Google Services plugin needs android/app/google-services.json
+// with a client for com.spatime.cashier. Without it a debug build still works,
+// but Firebase (and push) is unavailable on Android. A release build stops
+// instead, so a build without push notifications cannot be shipped by mistake.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    val releaseRequested = gradle.startParameter.taskNames.any {
+        it.contains("Release", ignoreCase = true)
+    }
+    if (releaseRequested) {
+        throw GradleException(
+            "android/app/google-services.json is missing: release builds need it for push notifications.",
+        )
+    }
+    logger.warn("google-services.json not found: Android push notifications are disabled in this build.")
 }

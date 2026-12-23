@@ -30,14 +30,8 @@ class _BookingConfirmScreenState extends ConsumerState<BookingConfirmScreen> {
     super.initState();
     Future.microtask(() => ref
         .read(bookingsControllerProvider.notifier)
-        .loadOrderDetails(widget.orderId));
+        .loadOrderDetails(widget.orderId, forceRefresh: true));
   }
-// class BookingConfirmScreen extends StatelessWidget {
-//   // final List<TodayOrder?> order;
-//   final int orderId;
-//   BookingConfirmScreen({super.key, required this. orderId,
-//     //required this.order
-//   });
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +44,7 @@ class _BookingConfirmScreenState extends ConsumerState<BookingConfirmScreen> {
         message: bookingsState.errorMessage,
         onRetry: () => ref
             .read(bookingsControllerProvider.notifier)
-            .loadOrderDetails(widget.orderId),
+            .loadOrderDetails(widget.orderId, forceRefresh: true),
       );
     } else if (status == NetworkState.loading || status == NetworkState.idle) {
       body = Center(
@@ -69,21 +63,18 @@ class _BookingConfirmScreenState extends ConsumerState<BookingConfirmScreen> {
         _onBack();
       },
       child: Scaffold(
-          backgroundColor: AppColors.edGrayColor,
-          appBar: CustomAppBar(
-            title: LocaleKeys.booking.tr(),
-            leading:  BackButton(onPressed: (){
-              ref.read(bookingsControllerProvider.notifier).loadTodayOrders();
-              AppRouterNavigator.navigateTo(context, AppRoutes.home);
-              //AppRouterNavigator.pushReplacement(context,AppRoutes.home);
-
-              },),
-          ),
-          body: body),
+        backgroundColor: AppColors.edGrayColor,
+        appBar: CustomAppBar(
+          title: LocaleKeys.booking.tr(),
+          leading: BackButton(onPressed: _onBack),
+        ),
+        body: body,
+      ),
     );
   }
+
   void _onBack() {
-    ref.read(bookingsControllerProvider.notifier).loadTodayOrders();
-    AppRouterNavigator.navigateTo(context, AppRoutes.home);
+    AppRouterNavigator.pop(context);
   }
 }
+
