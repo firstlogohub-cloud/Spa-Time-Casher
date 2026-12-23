@@ -1,3 +1,4 @@
+import '../utils/ticket_display.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +10,6 @@ import '../../../../../../core/constants/app_colors.dart';
 import '../../../../../../core/theme/styles_manager.dart';
 import '../../../../../../core/utils/extension/num_extension.dart';
 import '../../../../../../core/widget/custom_text.dart';
-import '../../../../../bookings/presentation/utills/order_utils.dart';
 import '../../data/models/my_ticket_response_model/my_ticket_response_model.dart';
 import '../controllers/my_ticketing_controller.dart';
 import 'package:spatime_cashier/core/constants/font_manager.dart';
@@ -36,8 +36,8 @@ class TicketContent extends ConsumerWidget {
   }
 
   Widget _ticketCard(TicketData? ticket, BuildContext context) {
-    final statusLabel = OrderUtils.statusLabel(ticket?.status);
-    final statusColor = OrderUtils.labelColor(ticket?.status);
+    final statusLabel = ticketStatusLabel(ticket?.status);
+    final statusColor = ticketStatusColor(ticket?.status);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Sizes.size10.h),
@@ -59,14 +59,14 @@ class TicketContent extends ConsumerWidget {
                 ),
                 Spacer(),
                 CustomText(
-                  LocaleKeys.ticket_number.tr(),
+                  '${LocaleKeys.ticket_number.tr()}: ',
                   style: StylesManager.regular(
                     fontSize: FontManager.f12,
                     color: AppColors.c5Color,
                   ),
                 ),
                 CustomText(
-                  ticket?.orderId.toString() ?? '',
+                  ticket?.id?.toString() ?? '',
                   style: StylesManager.regular(
                     fontSize: FontManager.f12,
                     color: AppColors.c5Color,
@@ -87,7 +87,7 @@ class TicketContent extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CustomText(
-                  LocaleKeys.order_number.tr(),
+                  '${LocaleKeys.booking_number.tr()}: ',
                   style: StylesManager.regular(
                     fontSize: FontManager.f12,
                     color: AppColors.c5Color,

@@ -1,8 +1,8 @@
 name: spatime_cashier
-description: "Spa Time Cashier App - Professional Flutter Clean Architecture"
+description: "Spa Time Cashier App "
 publish_to: 'none'
 
-version: 2.0.0+2
+version: 2.0.2+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -42,8 +42,16 @@ dependencies:
   freezed_annotation: ^2.4.4
   dartz: ^0.10.1
   mocktail: ^1.0.5
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  url_launcher: ^6.3.3
+  firebase_core: ^4.3.0
+  firebase_messaging: ^16.1.0
+  flutter_local_notifications: ^19.4.2
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   flutter_lints: ^3.0.0
@@ -65,10 +73,21 @@ flutter:
     - assets/icons/
     - assets/translations/
 
+    - assets/fonts/OFL.txt
   fonts:
-     - family: BPreplay
-       fonts:
-         - asset: assets/fonts/BPreplay.otf
-           weight: 400
-         - asset: assets/fonts/BPreplayBold.otf
-           weight: 700
+    # Cairo, SIL Open Font License 1.1: see assets/fonts/OFL.txt.
+    # Static weights cut from the Google Fonts variable font.
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo-ExtraBold.ttf
+          weight: 800

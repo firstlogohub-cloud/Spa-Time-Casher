@@ -7,6 +7,7 @@ import '../constants/app_constants.dart';
 import '../service/secure_storage_service.dart';
 import '../config/app_config.dart';
 import '../config/environment.dart';
+import '../localization/l10n.dart';
 import 'base_response.dart';
 import 'error/app_exception.dart';
 import 'interceptors/main_network_interceptor.dart';
@@ -35,10 +36,14 @@ class DioApiClient implements ApiClient {
   DioApiClient(
     this._stateNotifier,
     this._secureStorage,
-    this._authSession,
-  ) {
+    this._authSession, {
+    @ignoreParam @visibleForTesting HttpClientAdapter? httpClientAdapter,
+    @ignoreParam @visibleForTesting String? baseUrl,
+    @ignoreParam Future<String?> Function()? renewSession,
+  }) {
+    _authSession.addSessionChangeListener(_stateNotifier.onSessionChanged);
     _dio = Dio(BaseOptions(
-      baseUrl: AppConfig.baseUrl,
+      baseUrl: baseUrl ?? AppConfig.baseUrl,
       connectTimeout: Environment.connectionTimeout,
       receiveTimeout: Environment.receiveTimeout,
       headers: {
@@ -47,8 +52,16 @@ class DioApiClient implements ApiClient {
       },
     ));
 
+    if (httpClientAdapter != null) _dio.httpClientAdapter = httpClientAdapter;
+
     _dio.interceptors.addAll([
-      MainNetworkInterceptor(_dio, _stateNotifier, _secureStorage, _authSession),
+      MainNetworkInterceptor(
+        _dio,
+        _stateNotifier,
+        _secureStorage,
+        _authSession,
+        renewSession: renewSession,
+      ),
       NetworkLoggerInterceptor(),
     ]);
   }
@@ -77,7 +90,9 @@ class DioApiClient implements ApiClient {
     } on DioException catch (e) {
       throw handleDioError(e);
     } catch (e) {
-      throw ServerException(message: e.toString());
+      // A body that could not be read. The exception text is for developers.
+      if (kDebugMode) debugPrint('Unreadable response from $url: $e');
+      throw ServerException(message: L10n.unexpectedServerError);
     }
   }
 
@@ -91,6 +106,6 @@ class DioApiClient implements ApiClient {
   Map<String, dynamic> _asMap(dynamic data) {
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return Map<String, dynamic>.from(data);
-    throw ServerException(message: 'Unexpected response format');
+    throw ServerException(message: L10n.unexpectedServerError);
   }
 }

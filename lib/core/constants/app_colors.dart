@@ -30,6 +30,7 @@ class AppColors {
   // Status Colors
   static Color get green => const Color(0xFF5FAA14);
   static Color get yellow => const Color(0xFFE0C741);
+  static Color get darkYellow => const Color(0xFF7A5E12);
   static Color get redColor => const Color(0xffF20F0F);
 
   // UI Colors

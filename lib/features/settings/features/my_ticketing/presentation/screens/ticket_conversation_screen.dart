@@ -17,8 +17,16 @@ import '../widgets/ticket_reason_reasons_body.dart';
 //   const TicketReasonReasonsScreen({super.key});
 
 class TicketConversationScreen extends ConsumerStatefulWidget {
- final  int ticketId;
-  const TicketConversationScreen({super.key, required this. ticketId,});
+  final int ticketId;
+
+  /// The booking it was opened from; null from My Tickets (the cashier's
+  /// own tickets).
+  final int? orderId;
+  const TicketConversationScreen({
+    super.key,
+    required this.ticketId,
+    this.orderId,
+  });
 
   @override
   ConsumerState<TicketConversationScreen> createState() =>
@@ -49,10 +57,13 @@ class _TicketConversationScreenState
     NetworkState.idle    => const SizedBox.shrink(),
     NetworkState.loading => const Center(child: CircularProgressIndicator()),
     NetworkState.error   => CustomErrorView(
-    message: state.errorMessage ?? LocaleKeys.unknown_error.tr(),
-    onRetry: notifier.getTicketComments(widget.ticketId),
+    message: state.errorMessage ?? LocaleKeys.error_unexpected.tr(),
+    onRetry: () => notifier.getTicketComments(widget.ticketId),
     ),
-    NetworkState.success =>  TicketConversationBody(widget.ticketId)
+    NetworkState.success => TicketConversationBody(
+          widget.ticketId,
+          orderId: widget.orderId,
+        )
 
     // state.myTicket != null
     //     ? TicketContent(ticket: state.myTicket!)

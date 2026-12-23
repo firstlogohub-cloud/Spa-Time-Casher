@@ -93,10 +93,28 @@ ios/Runner/GeneratedPluginRegistrant.*
 android/key.properties
 
 # Firebase Configuration (إعدادات فايربيس - غير تعليقها لو مش عاوز ترفعها)
-# android/app/google-services.json
-# ios/Runner/GoogleService-Info.plist
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+macos/Runner/GoogleService-Info.plist
+firebase.json
+*.p8
+*.p12
+*.mobileprovision
+service-account*.json
 
 # Local configuration files (ملفات الإعدادات المحلية)
 # لو الملفات دي فيها بيانات حساسة أو روابط خاصة بجهازك فقط، شيل علامة # من السطور الجاية:
 # config_dev.json
 # config_prod.json
+
+# -------------------------------------------------------------------------
+# AI Assistants & Docs (ملفات كلود والوكلاء وملفات الـ md)
+# -------------------------------------------------------------------------
+.claude/
+.agents/
+.cursor/
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+*.md

@@ -1,0 +1,8 @@
+{
+  "status": true,
+  "code": "queue_loaded",
+  "message": "تم تحميل صف الطلبات.",
+  "data": {
+    "requests": []
+  }
+}

@@ -1,4 +1,6 @@
 
+import 'dart:convert';
+
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'package:spatime_cashier/core/models/localization_model.dart';
@@ -58,7 +60,14 @@ class TodayOrder with _$TodayOrder {
     String ?endTime,
   }) = _TodayOrder;
 
-  factory TodayOrder.fromJson(Map<String, dynamic> json) => _$TodayOrderFromJson(json);
+  factory TodayOrder.fromJson(Map<String, dynamic> json) => _$TodayOrderFromJson({
+        ...json,
+        'total': _flexibleText(json['total']),
+        'packages': _flexibleText(json['packages']),
+        // Stored as text (orders.lat / orders.longt); a number is read too.
+        'lat': _flexibleText(json['lat']),
+        'lng': _flexibleText(json['lng']),
+      });
 }
 
 @freezed
@@ -89,4 +98,10 @@ class BookDetailsServices with _$BookDetailsServices {
   }) = _BookDetailsServices;
 
   factory BookDetailsServices.fromJson(Map<String, dynamic> json) => _$BookDetailsServicesFromJson(json);
+}
+
+String? _flexibleText(Object? value) {
+  if (value == null || value is String) return value as String?;
+  if (value is num || value is bool) return value.toString();
+  return jsonEncode(value);
 }

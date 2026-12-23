@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/utils/display_format.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,7 @@ import '../../../../../../core/utils/extension/num_extension.dart';
 import '../../../../../../core/widget/custom_avatar.dart';
 import '../../../../../../core/widget/custom_empty_view.dart';
 import '../../../../../../core/widget/ticket_widget.dart';
-import '../../../../../bookings/features/booking_confirm/presentation/widgets/booking_confirm_body.dart';
+import '../../../../../bookings/features/booking_details/presentation/widgets/booking_service_section.dart';
 import '../../../../../bookings/presentation/controllers/bookings_controller.dart';
 import '../../../../../bookings/presentation/utills/order_utils.dart';
 import '../../../../../home/presentation/utils/time_formater.dart';
@@ -35,7 +36,6 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
       return const CustomEmptyView();
     }else{
       var firstItem = order.first;
-      print('dddddd${firstItem!}');
       final orderTypeName = OrderUtils.orderTypeName(firstItem?.orderType);
       final orderStatusLabel = OrderUtils.statusLabel(firstItem?.status);
       final statusColor = firstItem!.status == 1 ? AppColors.lightBlueColor :firstItem.status==3?AppColors.lightBlueColor: AppColors.redColor;
@@ -52,7 +52,7 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
                 children: [
                   CustomText.label(
                     title:
-                        '${LocaleKeys.bookings_tab.tr()}: ($orderTypeName)',
+                        '${LocaleKeys.booking.tr()}: ($orderTypeName)',
                     textStyle: StylesManager.semiBold(
                       fontSize: FontManager.f12,
                       color: AppColors.black,
@@ -70,14 +70,14 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
                 // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   CustomText.label(
-                    title: "${LocaleKeys.date_label.tr()}: ",
+                    title: "${LocaleKeys.date.tr()}: ",
                     textStyle: StylesManager.regular(
                       fontSize: FontManager.f14,
                       color: AppColors.gray89,
                     ),
                   ),
                   CustomText.label(
-                      title: firstItem.date ?? '',
+                      title: displayDate(firstItem.date),
                       textStyle: StylesManager.regular(
                         fontSize: FontManager.f14,
                         color: AppColors.gray89,
@@ -95,7 +95,7 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
                 //  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   CustomText.label(
-                    title: "${LocaleKeys.client.tr()}: ",
+                    title: "${LocaleKeys.customer.tr()}: ",
                     textStyle: StylesManager.regular(
                       fontSize: FontManager.f14,
                       color: AppColors.black,
@@ -117,14 +117,14 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
               Row(
                 children: [
                   CustomText.label(
-                    title: LocaleKeys.mobile_number.tr(),
+                    title: '${LocaleKeys.mobile_number.tr()}: ',
                     textStyle: StylesManager.regular(
                       fontSize: FontManager.f14,
                       color: AppColors.black,
                     ),
                   ),
                   CustomText.label(
-                      title: firstItem.mobileNo ?? '',
+                      title: ltrText(firstItem.mobileNo ?? ''),
                       textStyle: StylesManager.regular(
                         fontSize: FontManager.f14,
                         color: AppColors.primaryColor,
@@ -149,100 +149,7 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
               SizedBox(
                 height: Sizes.size20.h,
               ),
-              servicesWidget(order, languageCode),
-              // Row(
-              //   //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     CustomText.label(
-              //       title: '${LocaleKeys.services.tr()}: ',
-              //       textStyle: StylesManager.regular(
-              //         fontSize: FontManager.f14,
-              //         color: AppColors.black,
-              //       ),
-              //     ),
-              //     CustomText.label(
-              //         title: languageCode == 'ar'
-              //             ? secondItem?.services?.name?.ar ?? ''
-              //             : secondItem?.services?.name?.en ?? '',
-              //         textStyle: StylesManager.regular(
-              //           fontSize: FontManager.f14,
-              //           color: AppColors.primaryColor,
-              //         )),
-              //   ],
-              // ),
-              // SizedBox(
-              //   height: Sizes.size10.h,
-              // ),
-              // Row(
-              //   crossAxisAlignment: CrossAxisAlignment.start,
-              //   children: [
-              //     CustomAvatar(
-              //       imageUrl: secondItem?.employees?.photoUrl,
-              //       width: 50,
-              //       height: 50,
-              //       radius: 10,
-              //     ),
-              //     SizedBox(width: Sizes.size12.w),
-              //     Expanded(
-              //       child: Column(
-              //         crossAxisAlignment: CrossAxisAlignment.start,
-              //         children: [
-              //           Row(
-              //             children: [
-              //               CustomText(
-              //                 "${LocaleKeys.specialist.tr()}: ",
-              //                 style: StylesManager.regular(
-              //                     fontSize: FontManager.f13, color: AppColors.black),
-              //               ),
-              //               // SizedBox(width: 8),
-              //               CustomText(
-              //                   languageCode == 'ar'
-              //                       ? secondItem?.employees?.name?.ar ?? ''
-              //                       : secondItem?.employees?.name?.en ?? '',
-              //                   style: StylesManager.regular(
-              //                       fontSize: FontManager.f13,
-              //                       color: AppColors.primaryColor)),
-              //             ],
-              //           ),
-              //           SizedBox(height: Sizes.size10.h),
-              //           Row(
-              //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //             children: [
-              //               CustomText(LocaleKeys.time.tr(),
-              //                   style: StylesManager.medium(
-              //                       fontSize: FontManager.f13,
-              //                       color: AppColors.black)),
-              //               //SizedBox(width: Sizes.size20.w),
-              //               CustomText(shift.start,
-              //                   style: StylesManager.medium(
-              //                       fontSize: FontManager.f13,
-              //                       color: AppColors.primaryColor)),
-              //
-              //               //SizedBox(width: 12),
-              //               CustomText(LocaleKeys.until.tr(),
-              //                   style: StylesManager.medium(
-              //                       fontSize: FontManager.f13,
-              //                       color: AppColors.black)),
-              //               //SizedBox(width: 12),
-              //               CustomText(shift.end,
-              //                   style: StylesManager.medium(
-              //                       fontSize: FontManager.f13,
-              //                       color: AppColors.primaryColor)),
-              //             ],
-              //           ),
-              //         ],
-              //       ),
-              //     ),
-              //   ],
-              // ),
-              // Divider(
-              //   color: AppColors.black,
-              //   height: 0,
-              //   thickness: .5,
-              // ),
-              // SizedBox(
-              //   height: Sizes.size5.h,
-              // ),
+              const BookingServiceSection(),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -250,14 +157,12 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
                     child: Row(
                       children: [
                         CustomText(
-                          LocaleKeys.payment_method.tr(),
+                          '${LocaleKeys.payment_method.tr()}: ',
                           style: StylesManager.regular(
                               fontSize: FontManager.f14, color: AppColors.black),
                         ),
                         CustomText(
-                          firstItem.paymentMethod == 'c'
-                              ? LocaleKeys.cash.tr()
-                              : "",
+                          OrderUtils.paymentMethodLabel(firstItem.paymentMethod),
                           style: StylesManager.semiBold(
                               fontSize: FontManager.f12,
                               color: AppColors.primaryColor),
@@ -268,12 +173,12 @@ class PreviousBookingDetailsBody extends ConsumerWidget {
                   Row(
                     children: [
                       CustomText(
-                        LocaleKeys.total.tr(),
+                        '${LocaleKeys.total.tr()}: ',
                         style: StylesManager.regular(
                             fontSize: FontManager.f14, color: AppColors.black),
                       ),
                       CustomText(
-                        "${firstItem.total} SR" ?? '',
+                        formatMoney(firstItem.total),
                         style: StylesManager.semiBold(
                             fontSize: FontManager.f12, color: AppColors.primaryColor),
                       ),

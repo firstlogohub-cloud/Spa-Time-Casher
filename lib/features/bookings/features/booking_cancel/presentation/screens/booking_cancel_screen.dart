@@ -16,9 +16,6 @@ import '../../../../../../core/constants/app_colors.dart';
 import '../../../../presentation/controllers/bookings_controller.dart';
 import '../widgets/booking_cancel_body.dart';
 
-// class BookingCancelScreen extends StatelessWidget {
-//   final List<TodayOrder?> order;
-//   BookingCancelScreen({super.key, required this.order});
 class BookingCancelScreen extends ConsumerStatefulWidget {
   final int orderId;
   const BookingCancelScreen({super.key, required this.orderId});
@@ -34,7 +31,7 @@ class _BookingCancelScreenState extends ConsumerState<BookingCancelScreen> {
     super.initState();
     Future.microtask(() => ref
         .read(bookingsControllerProvider.notifier)
-        .loadOrderDetails(widget.orderId));
+        .loadOrderDetails(widget.orderId, forceRefresh: true));
   }
 
   @override
@@ -44,12 +41,11 @@ class _BookingCancelScreenState extends ConsumerState<BookingCancelScreen> {
 
     Widget body;
     if (status == NetworkState.error) {
-      print('dddd${bookingsState.errorMessage}');
       body = CustomErrorView(
         message: bookingsState.errorMessage,
         onRetry: () => ref
             .read(bookingsControllerProvider.notifier)
-            .loadOrderDetails(widget.orderId),
+            .loadOrderDetails(widget.orderId, forceRefresh: true),
       );
     } else if (status == NetworkState.loading || status == NetworkState.idle) {
       body = Center(
@@ -62,21 +58,24 @@ class _BookingCancelScreenState extends ConsumerState<BookingCancelScreen> {
     }
 
     return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          _onBack();
-        },
-
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _onBack();
+      },
       child: Scaffold(
-          backgroundColor: AppColors.edGrayColor,
-          appBar: CustomAppBar(
-              title: LocaleKeys.booking.tr(), leading:  BackButton(onPressed: _onBack)),
-          body: body),
+        backgroundColor: AppColors.edGrayColor,
+        appBar: CustomAppBar(
+          title: LocaleKeys.booking.tr(),
+          leading: BackButton(onPressed: _onBack),
+        ),
+        body: body,
+      ),
     );
   }
+
   void _onBack() {
-    ref.read(bookingsControllerProvider.notifier).loadTodayOrders();
-    AppRouterNavigator.navigateTo(context, AppRoutes.home);
+    AppRouterNavigator.pop(context);
   }
 }
+

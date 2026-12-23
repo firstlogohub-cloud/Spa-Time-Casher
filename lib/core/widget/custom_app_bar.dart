@@ -54,6 +54,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                     (title != null
                         ? CustomText(
                             title!,
+                            maxLines: 1,
                             style: StylesManager.medium(
                               fontSize: FontManager.f20,
                               color: AppColors.primaryColor,

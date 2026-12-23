@@ -48,7 +48,7 @@ class _TicketReasonReasonsScreenState
     NetworkState.idle    => const SizedBox.shrink(),
     NetworkState.loading => const Center(child: CircularProgressIndicator()),
     NetworkState.error   => CustomErrorView(
-    message: state.errorMessage ?? LocaleKeys.unknown_error.tr(),
+    message: state.errorMessage ?? LocaleKeys.error_unexpected.tr(),
     onRetry: notifier.getCancelTicketReasons,
     ),
     NetworkState.success =>  TicketReasonReasonsBody()

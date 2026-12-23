@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/utils/display_format.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import '../../../../../../generated/locale_keys.g.dart';
 
 import '../../../../presentation/controllers/bookings_controller.dart';
 import '../../../../presentation/utills/order_utils.dart';
+import '../../../../presentation/widgets/home_visit_location_section.dart';
 import 'package:spatime_cashier/core/constants/font_manager.dart';
 import 'package:spatime_cashier/core/constants/spacing.dart';
 
@@ -19,8 +21,8 @@ class BookingInfoSection extends ConsumerWidget{
 
   @override
   Widget build(BuildContext context,ref) {
-    var orderDetails = ref.read(bookingsControllerProvider).orderDetails;
-    var order = orderDetails.first!;
+    final order = ref.watch(bookingsControllerProvider).orderDetails.firstOrNull;
+    if (order == null) return const SizedBox.shrink();
     final orderTypeName = OrderUtils.orderTypeName(order.orderType);
     final statusLabel = OrderUtils.statusLabel(order.status);
     final statusColor =
@@ -31,7 +33,7 @@ class BookingInfoSection extends ConsumerWidget{
           children: [
              Expanded(
               child: CustomText(
-                '${LocaleKeys.order.tr()}: ($orderTypeName)',
+                '${LocaleKeys.booking.tr()}: ($orderTypeName)',
                 style: StylesManager.medium(
                   fontSize: FontManager.f14,
                   color: AppColors.black,
@@ -51,7 +53,7 @@ class BookingInfoSection extends ConsumerWidget{
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             CustomText(
-                '${LocaleKeys.date_label.tr()}: ${order.date ?? '-'}',
+                '${LocaleKeys.date.tr()}: ${displayDate(order.date)}',
     style: StylesManager.medium(
     fontSize: FontManager.f14,
     color: AppColors.black,
@@ -69,7 +71,7 @@ class BookingInfoSection extends ConsumerWidget{
         Row(
           children: [
             CustomText(
-             "${ LocaleKeys.client.tr()}: ",
+             "${ LocaleKeys.customer.tr()}: ",
               style: StylesManager.medium(
                 fontSize: FontManager.f14,
                 color: AppColors.black,
@@ -84,6 +86,7 @@ class BookingInfoSection extends ConsumerWidget{
             ),
           ],
         ),
+        HomeVisitLocationSection(order: order),
       ],
     );
   }

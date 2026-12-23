@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/utils/display_format.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -51,7 +52,7 @@ class PreviousBookingsOrderCard extends StatelessWidget {
                     ],
               )),
                 child: CustomText(
-                  '${LocaleKeys.client.tr()}: ${order.client ?? '-'}',
+                  '${LocaleKeys.customer.tr()}: ${order.client ?? '-'}',
                   style: StylesManager.medium(
                     fontSize: FontManager.f14,
                     color: AppColors.whiteColor,
@@ -60,7 +61,7 @@ class PreviousBookingsOrderCard extends StatelessWidget {
               ),
               Sizes.size8.h.verticalSpace,
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [CustomText(
-                '${LocaleKeys.order.tr()}: ($orderTypeName)',
+                '${LocaleKeys.booking.tr()}: ($orderTypeName)',
                 style: StylesManager.regular(
                   fontSize: FontManager.f13,
                   color: AppColors.black,
@@ -68,7 +69,7 @@ class PreviousBookingsOrderCard extends StatelessWidget {
               ),
                // SizedBox(width: Sizes.size12.w),
                 CustomText(
-                  '${LocaleKeys.date_label.tr()}: ${order.date ?? '-'}',
+                  '${LocaleKeys.date.tr()}: ${displayDate(order.date)}',
                   style: StylesManager.regular(
                     fontSize: FontManager.f13,
                     color: AppColors.black,

@@ -51,7 +51,7 @@ class _LoginFormWidgetState extends ConsumerState<LoginFormWidget> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           CustomText.label(
-            title: LocaleKeys.email_or_mobile.tr(),
+            title: LocaleKeys.username.tr(),
             textStyle: StylesManager.semiBold(
               fontSize: FontManager.f16,
               color: AppColors.whiteColor,
@@ -113,7 +113,6 @@ class _LoginFormWidgetState extends ConsumerState<LoginFormWidget> {
   }
 
   void _showErrorSnackBar(String message) {
-    print('eeee${message}');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

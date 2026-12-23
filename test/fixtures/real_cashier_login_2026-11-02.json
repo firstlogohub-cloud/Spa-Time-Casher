@@ -1,0 +1,23 @@
+{
+  "center": [
+    {
+      "id": 99,
+      "name": {
+        "ar": "مركز بيت الصحة",
+        "en": "Health house"
+      },
+      "deleted_at": null
+    }
+  ],
+  "cashier": [
+    {
+      "id": 329,
+      "name": {
+        "en": "<redacted name>",
+        "ar": "<redacted name>"
+      },
+      "photo_url": null
+    }
+  ],
+  "token": "<redacted-jwt>"
+}

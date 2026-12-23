@@ -1,3 +1,8 @@
+import 'package:spatime_cashier/core/localization/l10n.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:spatime_cashier/core/auth/bearer_token.dart';
+import 'package:spatime_cashier/core/network/error/failure.dart';
+import 'package:spatime_cashier/generated/locale_keys.g.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/date_symbol_data_custom.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -35,7 +40,7 @@ class MyTicketingController extends _$MyTicketingController {
     if (centerId == null) {
       state = state.copyWith(
         myTicketStatus: NetworkState.error,
-        errorMessage: 'Center ID not found. Please re-login.',
+        errorMessage: L10n.centerSessionMissing,
       );
       return;
     }
@@ -45,7 +50,10 @@ class MyTicketingController extends _$MyTicketingController {
     response.fold(
       (failure) => state = state.copyWith(
         myTicketStatus: NetworkState.error,
-        errorMessage: failure.message,
+        errorMessage: _ticketMessage(
+          failure,
+          LocaleKeys.cashier_tickets_unavailable.tr(),
+        ),
       ),
       (data) => state = state.copyWith(
         myTicketStatus: NetworkState.success,
@@ -81,22 +89,31 @@ class MyTicketingController extends _$MyTicketingController {
     if (cashierId == null) {
       state = state.copyWith(
         myTicketStatus: NetworkState.error,
-        errorMessage: 'Center ID not found. Please re-login.',
+        addCancelTicketReasonsStatus: NetworkState.error,
+        errorMessage: L10n.centerSessionMissing,
       );
       return;
     }
-    print('ooooorderId');
     var orderId = ref.read(bookingsControllerProvider).orderId;
-    print('oooo$orderId');
+    if (orderId == null) {
+      state = state.copyWith(
+        addCancelTicketReasonsStatus: NetworkState.error,
+        errorMessage: L10n.unknownError,
+      );
+      return;
+    }
     final response = await ref.read(addCancelTicketReasonsUseCaseProvider)(
         ticketTitle: ticketTitle,
         reasonId: reasonId,
-        orderId: orderId!,
+        orderId: orderId,
         userId: cashierId);
     response.fold(
         (failure) => state = state.copyWith(
               addCancelTicketReasonsStatus: NetworkState.error,
-              errorMessage: failure.message,
+              errorMessage: _ticketMessage(
+                failure,
+                LocaleKeys.cashier_ticket_create_unavailable.tr(),
+              ),
             ),
         (data) => state =
             state.copyWith(addCancelTicketReasonsStatus: NetworkState.success));
@@ -107,7 +124,7 @@ class MyTicketingController extends _$MyTicketingController {
   int? _cashierId() {
     return ref.read(hiveServiceProvider).readCashierIdAsInt();
   }
-  getTicketComments(int ticketId) async {
+  Future<void> getTicketComments(int ticketId) async {
     state = state.copyWith(
       ticketCommentsStatus: NetworkState.loading,
       errorMessage: null,
@@ -130,29 +147,53 @@ class MyTicketingController extends _$MyTicketingController {
   //   return int.tryParse(stored.trim());
   // }
 
-  sendComment(String content, int ticketId, String sender) async {
-    var date = DateTime.now().toString().split('.').first;
-    state = state.copyWith(
-      sendCommentStatus: NetworkState.loading,
-      errorMessage: null,comments: [...state.comments,MessageData(sender: sender, content: content, commentDate: date)]
-    );
+  /// Shows the reply at once and sends it (send_comment). True when the
+  /// server stored it. On a failure the reply is taken off the list again.
+  /// A second send while one is in flight is ignored.
+  Future<bool> sendComment(String content, int ticketId, String sender) async {
+    if (state.sendCommentStatus == NetworkState.loading) return false;
     final cashierId = _cashierId();
-
     if (cashierId == null) {
       state = state.copyWith(
-        myTicketStatus: NetworkState.error,
-        errorMessage: 'Center ID not found. Please re-login.',
+        sendCommentStatus: NetworkState.error,
+        errorMessage: L10n.centerSessionMissing,
       );
-      return;
+      return false;
     }
+    final date = DateTime.now().toString().split('.').first;
+    final pending =
+        MessageData(sender: sender, content: content, commentDate: date);
+    state = state.copyWith(
+      sendCommentStatus: NetworkState.loading,
+      errorMessage: null,
+      comments: [...state.comments, pending],
+    );
     final response = await ref.read(sendCommentUseCaseProvider)(
         userId: cashierId, ticketId: ticketId, content: content);
-    response.fold(
-        (failure) => state = state.copyWith(
-              sendCommentStatus: NetworkState.error,
-              errorMessage: failure.message,
-            ),
-        (data) =>
-            state = state.copyWith(sendCommentStatus: NetworkState.success));
+    return response.fold(
+      (failure) {
+        state = state.copyWith(
+          sendCommentStatus: NetworkState.error,
+          errorMessage: failure.message,
+          comments: [
+            for (final c in state.comments)
+              if (!identical(c, pending)) c,
+          ],
+        );
+        return false;
+      },
+      (_) {
+        state = state.copyWith(sendCommentStatus: NetworkState.success);
+        return true;
+      },
+    );
   }
+
+  /// The ticket routes behind api.jwt (get_my_ticket_cashier,
+  /// create_new_ticket) reject a cashier token (401 token_not_for_user):
+  /// say so plainly instead of "contact the center administrator".
+  String _ticketMessage(Failure failure, String roleMismatchText) =>
+      tokenRoleMismatchCodes.contains(failure.errorCode?.toLowerCase())
+      ? roleMismatchText
+      : failure.message;
 }

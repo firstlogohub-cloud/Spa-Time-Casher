@@ -7,15 +7,13 @@ import '../../../../../../core/constants/enums.dart';
 import 'booking_details_card_body.dart';
 import 'booking_details_card_header.dart';
 
-class BookingDetailsBody extends ConsumerWidget {
+class BookingDetailsBody extends StatelessWidget {
   const BookingDetailsBody({super.key});
 
   @override
-  Widget build(BuildContext context,ref) {
-    var status = ref.watch(bookingsControllerProvider).isDetailsLoading;
-    return status?Center(child: CircularProgressIndicator(color: AppColors.primaryColor,)):
-      SingleChildScrollView(
-        child: Container(
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(30.5),
@@ -25,9 +23,13 @@ class BookingDetailsBody extends ConsumerWidget {
         ),
         child: const Column(
           mainAxisSize: MainAxisSize.min,
-          children: [BookingDetailsCardHeader(), BookingDetailsCardBody()],
+          children: [
+            BookingDetailsCardHeader(),
+            BookingDetailsCardBody(),
+          ],
         ),
-            ),
-      );
+      ),
+    );
   }
 }
+

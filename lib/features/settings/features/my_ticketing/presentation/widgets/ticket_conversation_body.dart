@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/generated/locale_keys.g.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,14 +20,15 @@ import 'conversation_content.dart';
 class TicketConversationBody extends ConsumerWidget {
 // final  List<TicketData?>? myTicket;
   final int ticketId;
-  const TicketConversationBody(this. ticketId,
-    //  this. myTicket,
-      {super.key});
+  final int? orderId;
+  const TicketConversationBody(this.ticketId, {super.key, this.orderId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     var comments = ref.watch(myTicketingControllerProvider).comments;
-    return comments.isNotEmpty?ConversationContent( ticketId,):CustomEmptyView(message: "No comments found",);
+    return comments.isNotEmpty
+        ? ConversationContent(ticketId, orderId: orderId)
+        : CustomEmptyView(message: LocaleKeys.no_comments.tr());
 
   }
 }

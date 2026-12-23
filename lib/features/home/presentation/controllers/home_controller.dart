@@ -1,3 +1,4 @@
+import 'package:spatime_cashier/core/localization/l10n.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:spatime_cashier/features/home/data/models/home_data_model.dart';
@@ -28,7 +29,7 @@ class HomeController extends _$HomeController {
     if (centerId == null) {
       state = state.copyWith(
         status: NetworkState.error,
-        errorMessage: 'Center ID not found',
+        errorMessage: L10n.centerSessionMissing,
       );
       return;
     }

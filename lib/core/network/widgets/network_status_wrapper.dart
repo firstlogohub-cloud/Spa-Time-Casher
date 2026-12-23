@@ -19,7 +19,9 @@ class NetworkStatusWrapper extends ConsumerWidget {
     return Stack(
       children: [
         child,
-        if (networkStatus != NetworkUIStatus.stable)
+        // Only a lost connection shows a banner. An expired session shows no
+        // message: the router takes the cashier to the login screen.
+        if (networkStatus == NetworkUIStatus.connectionLost)
           Positioned(
             top: 0,
             left: 0,
@@ -61,45 +63,34 @@ class _NetworkBannerState extends ConsumerState<_NetworkBanner> {
 
   @override
   Widget build(BuildContext context) {
-    final isConnectionLost = widget.status == NetworkUIStatus.connectionLost;
-    final backgroundColor = isConnectionLost ? AppColors.yellow : AppColors.redColor;
-    final textColor = isConnectionLost ? AppColors.black : AppColors.whiteColor;
-
-    final message = isConnectionLost
-        ? LocaleKeys.no_internet.tr()
-        : LocaleKeys.session_expired.tr();
+    final textColor = AppColors.whiteColor;
 
     return Material(
       elevation: 4,
-      color: backgroundColor,
+      color: const Color(0xFF2B2B2B),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(
           children: [
-            Icon(
-              isConnectionLost ? Icons.wifi_off_rounded : Icons.lock_outline_rounded,
-              color: textColor,
-              size: 20,
-            ),
+            Icon(Icons.wifi_off_rounded, color: textColor, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                message,
+                LocaleKeys.error_no_internet.tr(),
                 style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
               ),
             ),
-            if (isConnectionLost)
-              TextButton(
-                onPressed: _isRetrying ? null : _retry,
-                style: TextButton.styleFrom(foregroundColor: textColor),
-                child: _isRetrying
-                    ? SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: textColor),
-                      )
-                    : Text(LocaleKeys.try_again.tr()),
-              ),
+            TextButton(
+              onPressed: _isRetrying ? null : _retry,
+              style: TextButton.styleFrom(foregroundColor: textColor),
+              child: _isRetrying
+                  ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: textColor),
+                    )
+                  : Text(LocaleKeys.try_again.tr()),
+            ),
           ],
         ),
       ),

@@ -16,10 +16,20 @@ class BookingsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(bookingsControllerProvider);
+    // Only what the list shows: details traffic must not rebuild it.
+    final state = ref.watch(
+      bookingsControllerProvider.select(
+        (s) => (
+          isOrdersLoading: s.isOrdersLoading,
+          ordersStatus: s.ordersStatus,
+          errorMessage: s.errorMessage,
+          orders: s.orders,
+        ),
+      ),
+    );
 
-    // Loading
-    if (state.isOrdersLoading) {
+    // Loading / initial idle
+    if (state.isOrdersLoading || state.ordersStatus == NetworkState.idle) {
       return Center(
         child: CircularProgressIndicator(color: AppColors.primaryColor),
       );
@@ -29,22 +39,39 @@ class BookingsBody extends ConsumerWidget {
     if (state.ordersStatus == NetworkState.error) {
       return CustomErrorView(
         message: state.errorMessage,
-        onRetry: () =>
-            ref.read(bookingsControllerProvider.notifier).loadTodayOrders(),
+        onRetry: () => ref
+            .read(bookingsControllerProvider.notifier)
+            .loadTodayOrders(forceRefresh: true),
       );
     }
 
     // Empty
     if (state.orders.isEmpty) {
-      return const CustomEmptyView();
+      return RefreshIndicator(
+        color: AppColors.primaryColor,
+        onRefresh: () => ref
+            .read(bookingsControllerProvider.notifier)
+            .loadTodayOrders(forceRefresh: true),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: SizedBox(
+              height: constraints.maxHeight,
+              child: const CustomEmptyView(),
+            ),
+          ),
+        ),
+      );
     }
 
     // Data
     return RefreshIndicator(
       color: AppColors.primaryColor,
-      onRefresh: () =>
-          ref.read(bookingsControllerProvider.notifier).loadTodayOrders(),
+      onRefresh: () => ref
+          .read(bookingsControllerProvider.notifier)
+          .loadTodayOrders(forceRefresh: true),
       child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.symmetric(horizontal: Sizes.size16.w),
         itemCount: state.orders.length,
         separatorBuilder: (context, index) => const Divider(height: 1),
